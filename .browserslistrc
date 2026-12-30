@@ -1,12 +1,32 @@
 # This file is used by the build system to adjust CSS and JS output to support the specified browsers below.
 # For additional information regarding the format and rule options, please see:
 # https://github.com/browserslist/browserslist#queries
-
+#
 # You can see what browsers were selected by your queries by running:
 #   npx browserslist
+#
+# You can update the caniuse version in this repo by running:
+#   npx update-browserslist-db@latest
 
 > 0.5%
-last 2 versions
 Firefox ESR
+Firefox ESR
+last 2 Chrome versions
+last 2 Edge major versions
+last 2 Firefox versions
+last 2 iOS major versions
+last 2 Safari major versions
+last 2 versions
 not dead
 not IE 9-11 # For IE 9-11 support, remove 'not'.
+
+# Occasionally remove these and see whether a warning still appears during `npm start`.
+not and_qq <= 14.9
+not and_uc <= 15.5
+not android <= 159
+not chrome <= 118
+not kaios <= 3.1
+not op_mini all
+not op_mob <= 80
+not opera <= 142
+not samsung <= 31

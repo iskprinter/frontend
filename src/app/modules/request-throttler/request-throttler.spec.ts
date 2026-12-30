@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { RequestThrottler } from './request-throttler';
+import { RequestThrottler } from 'src/app/modules/request-throttler/request-throttler';
 
 describe('RequestThrottler', () => {
   let module: RequestThrottler;

@@ -2,8 +2,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { provideRouter } from '@angular/router';
 
-import { SidenavComponent } from './sidenav.component';
+import { SidenavComponent } from 'src/app/components/sidenav/sidenav.component';
 
 describe('SidenavComponent', () => {
   let component: SidenavComponent;
@@ -11,13 +12,14 @@ describe('SidenavComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SidenavComponent],
-      imports: [
+    imports: [
         BrowserAnimationsModule,
         MatListModule,
         MatSidenavModule,
-      ],
-    })
+        SidenavComponent,
+    ],
+    providers: [provideRouter([])],
+})
       .compileComponents();
 
     fixture = TestBed.createComponent(SidenavComponent);

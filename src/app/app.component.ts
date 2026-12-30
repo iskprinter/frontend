@@ -1,11 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { AuthenticatorService } from './services/authenticator/authenticator.service';
+import { RouterOutlet } from '@angular/router';
+
+import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
+import { NotifierComponent } from 'src/app/components/notifier/notifier.component';
+import { NavComponent } from 'src/app/components/nav/nav.component';
+import { SidenavComponent } from 'src/app/components/sidenav/sidenav.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    NotifierComponent,
+    NavComponent,
+    SidenavComponent,
+    RouterOutlet,
+  ],
   selector: 'app-root',
+  styleUrls: ['./app.component.scss'],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
   title = 'ISK Printer';
@@ -16,5 +28,4 @@ export class AppComponent {
   ) {
     this.titleService.setTitle(this.title);
   }
-
 }

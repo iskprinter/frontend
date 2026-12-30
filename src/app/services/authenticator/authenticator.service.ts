@@ -2,7 +2,6 @@ import { Buffer } from 'buffer/';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { v4 as uuidv4 } from 'uuid';
 
 import { EnvironmentService } from 'src/app/services/environment/environment.service';
 import { LocalStorageService } from 'src/app/services/local-storage/local-storage.service';
@@ -61,7 +60,7 @@ export class AuthenticatorService  {
       'esi-universe.read_structures.v1',
       'esi-wallet.read_character_wallet.v1'
     ];
-    const state = uuidv4()
+    const state = crypto.randomUUID();
     const loginQueryParams = new URLSearchParams({
       response_type: responseType,
       redirect_uri: `${window.location.protocol}//${window.location.host}/code-receiver`,

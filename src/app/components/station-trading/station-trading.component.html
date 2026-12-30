@@ -1,172 +1,186 @@
 <form [formGroup]="stationTradingForm">
-    <h4>Location</h4>
-    <div class="flex-container">
-        <div>
-            <mat-form-field>
-                <mat-label>Region</mat-label>
-                <mat-select [formControl]="regionSelect" (selectionChange)="onRegionSelected($event)">
-                    <mat-option *ngFor="let region of regions" [value]="region.region_id">
-                        {{region.name}}
-                    </mat-option>
-                </mat-select>
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <mat-label>System</mat-label>
-                <mat-select [formControl]="systemSelect" (selectionChange)="onSystemSelected($event)">
-                    <mat-option *ngFor="let system of systems" [value]="system.system_id">
-                        {{system.name}}
-                    </mat-option>
-                </mat-select>
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <mat-label>Station</mat-label>
-                <mat-select [formControl]="stationSelect" (selectionChange)="onStationSelected($event)">
-                    <mat-option *ngFor="let station of stations" [value]="station.station_id">
-                        {{station.name}}
-                    </mat-option>
-                </mat-select>
-            </mat-form-field>
-            or
-            <mat-form-field>
-                <mat-label>Structure</mat-label>
-                <mat-select [formControl]="structureSelect" (selectionChange)="onStructureSelected($event)">
-                    <mat-option *ngFor="let structure of structures" [value]="structure.structure_id">
-                        {{structure.name}}
-                    </mat-option>
-                </mat-select>
-            </mat-form-field>
+  <h4>Location</h4>
+  <div class="flex-container">
+    <div>
+      <mat-form-field>
+        <mat-label>Region</mat-label>
+        <mat-select [formControl]="regionSelect" (selectionChange)="onRegionSelected($event)">
+          @for (region of regions; track region) {
+            <mat-option [value]="region.region_id">
+              {{region.name}}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <br>
+        <mat-form-field>
+          <mat-label>System</mat-label>
+          <mat-select [formControl]="systemSelect" (selectionChange)="onSystemSelected($event)">
+            @for (system of systems; track system) {
+              <mat-option [value]="system.system_id">
+                {{system.name}}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <br>
+          <mat-form-field>
+            <mat-label>Station</mat-label>
+            <mat-select [formControl]="stationSelect" (selectionChange)="onStationSelected($event)">
+              @for (station of stations; track station) {
+                <mat-option [value]="station.station_id">
+                  {{station.name}}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          or
+          <mat-form-field>
+            <mat-label>Structure</mat-label>
+            <mat-select [formControl]="structureSelect" (selectionChange)="onStructureSelected($event)">
+              @for (structure of structures; track structure) {
+                <mat-option [value]="structure.structure_id">
+                  {{structure.name}}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
         </div>
         <div class="vertical-line"></div>
         <div>
-            or
+          or
         </div>
         <div class="vertical-line"></div>
         <div>
-            <button mat-raised-button class="spinner-with-text" color="accent" (click)="useCurrentLocation()"
-                [disabled]="requestInformer.isLoading | async">
-                <div class="align-content-center">
-                    <mat-spinner *ngIf="requestInformer.isLoading | async" diameter="16" color="accent"></mat-spinner>
-                    <span>Use current location</span>
-                </div>
-            </button>
+          <button mat-raised-button class="spinner-with-text" color="accent" (click)="useCurrentLocation()"
+            [disabled]="requestInformer.isLoading | async">
+            <div class="align-content-center">
+              @if (requestInformer.isLoading | async) {
+                <mat-spinner diameter="16" color="accent"></mat-spinner>
+              }
+              <span>Use current location</span>
+            </div>
+          </button>
         </div>
-    </div>
-</form>
+      </div>
+    </form>
 
-<div class="align-content-center">
-    <button mat-raised-button class="spinner-with-text" color="accent" (click)="createRecommendedTrade();"
+    <div class="align-content-center">
+      <button mat-raised-button class="spinner-with-text" color="accent" (click)="createRecommendedTrade();"
         [disabled]="disableRecommendTradeButton || (requestInformer.isLoading | async)">
         <div class="align-content-center">
-            <mat-spinner *ngIf="disableRecommendTradeButton || (requestInformer.isLoading | async)" diameter="16"
-                color="accent"></mat-spinner>
-            <span>Recommend a Trade</span>
+          @if (disableRecommendTradeButton || (requestInformer.isLoading | async)) {
+            <mat-spinner diameter="16"
+            color="accent"></mat-spinner>
+          }
+          <span>Recommend a Trade</span>
         </div>
-    </button>
-</div>
+      </button>
+    </div>
 
-<h2 class="status" *ngIf="status">{{status}}</h2>
+    @if (status) {
+      <h2 class="status">{{status}}</h2>
+    }
 
-<!-- <mat-card>
+    <!-- <mat-card>
     <mat-card-content>
-        <table mat-table [dataSource]="trades">
-            <ng-container matColumnDef="typeName">
-                <th mat-header-cell *matHeaderCellDef>Type Name</th>
-                <td mat-cell *matCellDef="let trade">{{trade.typeName}}</td>
-            </ng-container>
+      <table mat-table [dataSource]="trades">
+        <ng-container matColumnDef="typeName">
+          <th mat-header-cell *matHeaderCellDef>Type Name</th>
+          <td mat-cell *matCellDef="let trade">{{trade.typeName}}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="buyVolume">
-                <th mat-header-cell *matHeaderCellDef>Buy Volume</th>
-                <td mat-cell *matCellDef="let trade">{{trade.buyVolume.toLocaleString()}}</td>
-            </ng-container>
+        <ng-container matColumnDef="buyVolume">
+          <th mat-header-cell *matHeaderCellDef>Buy Volume</th>
+          <td mat-cell *matCellDef="let trade">{{trade.buyVolume.toLocaleString()}}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="averageBuyPrice">
-                <th mat-header-cell *matHeaderCellDef>Average Buy Price</th>
-                <td mat-cell *matCellDef="let trade">{{trade.averageBuyPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}}</td>
-            </ng-container>
+        <ng-container matColumnDef="averageBuyPrice">
+          <th mat-header-cell *matHeaderCellDef>Average Buy Price</th>
+          <td mat-cell *matCellDef="let trade">{{trade.averageBuyPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="sellVolume">
-                <th mat-header-cell *matHeaderCellDef>Sell Volume</th>
-                <td mat-cell *matCellDef="let trade">{{trade.sellVolume.toLocaleString()}}</td>
-            </ng-container>
+        <ng-container matColumnDef="sellVolume">
+          <th mat-header-cell *matHeaderCellDef>Sell Volume</th>
+          <td mat-cell *matCellDef="let trade">{{trade.sellVolume.toLocaleString()}}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="averageSellPrice">
-                <th mat-header-cell *matHeaderCellDef>Average Sell Price</th>
-                <td mat-cell *matCellDef="let trade">{{trade.averageSellPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}}</td>
-            </ng-container>
+        <ng-container matColumnDef="averageSellPrice">
+          <th mat-header-cell *matHeaderCellDef>Average Sell Price</th>
+          <td mat-cell *matCellDef="let trade">{{trade.averageSellPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="profit">
-                <th mat-header-cell *matHeaderCellDef>Profit</th>
-                <td mat-cell *matCellDef="let trade">{{(trade.sellVolume * trade.averageSellPrice - trade.buyVolume * trade.averageBuyPrice).toLocaleString(undefined, {minimumFractionDigits: 2,
-                    maximumFractionDigits: 2})}}</td>
-            </ng-container>
+        <ng-container matColumnDef="profit">
+          <th mat-header-cell *matHeaderCellDef>Profit</th>
+          <td mat-cell *matCellDef="let trade">{{(trade.sellVolume * trade.averageSellPrice - trade.buyVolume * trade.averageBuyPrice).toLocaleString(undefined, {minimumFractionDigits: 2,
+          maximumFractionDigits: 2})}}</td>
+        </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayedTradeColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedTradeColumns;"></tr>
+        <tr mat-header-row *matHeaderRowDef="displayedTradeColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedTradeColumns;"></tr>
 
-        </table>
+      </table>
 
-        <mat-paginator #tradePaginator [hidePageSize]="true" [pageSize]="8" showFirstLastButtons></mat-paginator>
+      <mat-paginator #tradePaginator [hidePageSize]="true" [pageSize]="8" showFirstLastButtons></mat-paginator>
 
     </mat-card-content>
-</mat-card> -->
+  </mat-card> -->
 
-<mat-card>
+  <mat-card appearance="outlined">
     <mat-card-content>
 
-        <table mat-table [dataSource]="recommendedTrades">
-            <ng-container matColumnDef="dateCreated">
-                <th mat-header-cell *matHeaderCellDef>Date Created</th>
-                <td mat-cell *matCellDef="let recommendedTrade">{{ recommendedTrade.getDateCreated().toLocaleDateString() }} {{ recommendedTrade.getDateCreated().toLocaleTimeString() }}</td>
-            </ng-container>
+      <table mat-table [dataSource]="recommendedTrades">
+        <ng-container matColumnDef="dateCreated">
+          <th mat-header-cell *matHeaderCellDef>Date Created</th>
+          <td mat-cell *matCellDef="let recommendedTrade">{{ recommendedTrade.getDateCreated().toLocaleDateString() }} {{ recommendedTrade.getDateCreated().toLocaleTimeString() }}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="typeName">
-                <th mat-header-cell *matHeaderCellDef>Type Name</th>
-                <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.getTypeName()}}</td>
-            </ng-container>
+        <ng-container matColumnDef="typeName">
+          <th mat-header-cell *matHeaderCellDef>Type Name</th>
+          <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.getTypeName()}}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="volume">
-                <th mat-header-cell *matHeaderCellDef>Volume to Buy</th>
-                <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.getBuyVolume().toLocaleString()}}
-                </td>
-            </ng-container>
+        <ng-container matColumnDef="volume">
+          <th mat-header-cell *matHeaderCellDef>Volume to Buy</th>
+          <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.getBuyVolume().toLocaleString()}}
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="buyPrice">
-                <th mat-header-cell *matHeaderCellDef>Buy Price, Unit</th>
-                <td mat-cell *matCellDef="let recommendedTrade">
-                    {{recommendedTrade.getMaxBuyPrice().toLocaleString(undefined, { minimumFractionDigits: 2,
-                    maximumFractionDigits: 2 }) }}</td>
-            </ng-container>
+        <ng-container matColumnDef="buyPrice">
+          <th mat-header-cell *matHeaderCellDef>Buy Price, Unit</th>
+          <td mat-cell *matCellDef="let recommendedTrade">
+            {{recommendedTrade.getMaxBuyPrice().toLocaleString(undefined, { minimumFractionDigits: 2,
+          maximumFractionDigits: 2 }) }}</td>
+        </ng-container>
 
-            <ng-container matColumnDef="sellPrice">
-                <th mat-header-cell *matHeaderCellDef>Sell Price, Unit</th>
-                <td mat-cell *matCellDef="let recommendedTrade">
-                    {{recommendedTrade.getMinSellPrice().toLocaleString(undefined, {minimumFractionDigits: 2,
-                    maximumFractionDigits: 2}) }}</td>
-            </ng-container>
+        <ng-container matColumnDef="sellPrice">
+          <th mat-header-cell *matHeaderCellDef>Sell Price, Unit</th>
+          <td mat-cell *matCellDef="let recommendedTrade">
+            {{recommendedTrade.getMinSellPrice().toLocaleString(undefined, {minimumFractionDigits: 2,
+          maximumFractionDigits: 2}) }}</td>
+        </ng-container>
 
-            <!-- <ng-container matColumnDef="feesPerUnit">
-                <th mat-header-cell *matHeaderCellDef>Fees, Unit</th>
-                <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.feesPerUnit.toLocaleString(undefined,
-                    {minimumFractionDigits: 2,
-                    maximumFractionDigits: 2})}}</td>
-            </ng-container> -->
+        <!-- <ng-container matColumnDef="feesPerUnit">
+        <th mat-header-cell *matHeaderCellDef>Fees, Unit</th>
+        <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.feesPerUnit.toLocaleString(undefined,
+          {minimumFractionDigits: 2,
+        maximumFractionDigits: 2})}}</td>
+      </ng-container> -->
 
-            <ng-container matColumnDef="profit">
-                <th mat-header-cell *matHeaderCellDef>Expected Profit, Total</th>
-                <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.getProfit().toLocaleString(undefined,
-                    {minimumFractionDigits: 2,
-                    maximumFractionDigits: 2})}}</td>
-            </ng-container>
+      <ng-container matColumnDef="profit">
+        <th mat-header-cell *matHeaderCellDef>Expected Profit, Total</th>
+        <td mat-cell *matCellDef="let recommendedTrade">{{recommendedTrade.getProfit().toLocaleString(undefined,
+          {minimumFractionDigits: 2,
+        maximumFractionDigits: 2})}}</td>
+      </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayedRecommendedTradeColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedRecommendedTradeColumns;"></tr>
+      <tr mat-header-row *matHeaderRowDef="displayedRecommendedTradeColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedRecommendedTradeColumns;"></tr>
 
-        </table>
+    </table>
 
-        <mat-paginator #recommendedTradePaginator [hidePageSize]="true" [pageSize]="8"
-            showFirstLastButtons></mat-paginator>
+    <mat-paginator #recommendedTradePaginator [hidePageSize]="true" [pageSize]="8"
+    showFirstLastButtons></mat-paginator>
 
-    </mat-card-content>
+  </mat-card-content>
 </mat-card>

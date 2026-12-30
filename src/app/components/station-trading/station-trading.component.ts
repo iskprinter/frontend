@@ -1,6 +1,7 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
+import { MatSelectChange, MatSelect } from '@angular/material/select';
+import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 
 import { RecommendedTrade } from 'src/app/entities/RecommendedTrade';
 
@@ -13,35 +14,52 @@ import { System } from 'src/app/entities/System';
 import { Station } from 'src/app/entities/Station';
 import { Structure } from 'src/app/entities/Structure';
 import { Observable } from 'rxjs';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Trade } from 'src/app/entities/Trade';
 import { Character } from 'src/app/entities/Character';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { AsyncPipe } from '@angular/common';
+
+function byName(a: { name?: string }, b: { name?: string }): number {
+  return (a.name ?? '').localeCompare(b.name ?? '');
+}
 
 @Component({
-  selector: 'app-station-trading',
-  templateUrl: './station-trading.component.html',
-  styleUrls: ['./station-trading.component.scss']
+    selector: 'app-station-trading',
+    templateUrl: './station-trading.component.html',
+    styleUrls: ['./station-trading.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatButton, MatProgressSpinner, MatCard, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, AsyncPipe]
 })
 export class StationTradingComponent implements OnInit {
 
   disableRecommendTradeButton = false;
 
-  stationTradingForm: FormGroup;
-  regionSelect: FormControl;
-  systemSelect: FormControl;
-  stationSelect: FormControl;
-  structureSelect: FormControl;
+  regionSelect = new FormControl<number | undefined>({ value: undefined, disabled: true }, { nonNullable: true });
+  systemSelect = new FormControl<number | undefined>({ value: undefined, disabled: true }, { nonNullable: true });
+  stationSelect = new FormControl<number | undefined>({ value: undefined, disabled: true }, { nonNullable: true });
+  structureSelect = new FormControl<number | undefined>({ value: undefined, disabled: true }, { nonNullable: true });
+  stationTradingForm = new FormGroup({
+    regionSelect: this.regionSelect,
+    systemSelect: this.systemSelect,
+    stationSelect: this.stationSelect,
+    structureSelect: this.structureSelect,
+  });
 
-  @ViewChild('recommendedTradePaginator') recommendedTradePaginator: MatPaginator;
+  @ViewChild('recommendedTradePaginator') recommendedTradePaginator!: MatPaginator;
 
-  recommendedTrades: MatTableDataSource<RecommendedTrade> = new MatTableDataSource([]);
-  trades: MatTableDataSource<Trade>;
-  status: string;
+  recommendedTrades = new MatTableDataSource<RecommendedTrade>([]);
+  trades?: MatTableDataSource<Trade>;
+  status?: string;
 
-  regions: Region[];
-  systems: System[];
-  stations: Station[];
-  structures: Structure[];
+  regions: Region[] = [];
+  systems: System[] = [];
+  stations: Station[] = [];
+  structures: Structure[] = [];
 
   displayedRecommendedTradeColumns: string[] = [
     'dateCreated',
@@ -69,20 +87,6 @@ export class StationTradingComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.regionSelect = new FormControl();
-    this.systemSelect = new FormControl();
-    this.stationSelect = new FormControl();
-    this.structureSelect = new FormControl();
-    this.regionSelect.disable()
-    this.systemSelect.disable()
-    this.stationSelect.disable()
-    this.structureSelect.disable()
-    this.stationTradingForm = new FormGroup({
-      regionSelect: this.regionSelect,
-      systemSelect: this.systemSelect,
-      stationSelect: this.stationSelect,
-      structureSelect: this.structureSelect,
-    });
     this._getRegions().subscribe({
       next: (regions) => this.regions = regions.sort((r1, r2) => r1.name.localeCompare(r2.name)),
       complete: () => this.regionSelect.enable(),
@@ -108,11 +112,14 @@ export class StationTradingComponent implements OnInit {
     });
   }
 
-  onRegionSelected(event: Event) {
+  onRegionSelected(event: MatSelectChange) {
     const regionId = this.regionSelect.value;
+    if (regionId === undefined) {
+      return;
+    }
     return this._getSystems(regionId).subscribe({
       next: (systems) => {
-        this.systems = systems.sort((s1, s2) => s1.name.localeCompare(s2.name));
+        this.systems = systems.sort(byName);
         this.stations = [];
         this.stationSelect.setValue(undefined);
         this.structures = [];
@@ -122,64 +129,68 @@ export class StationTradingComponent implements OnInit {
     });
   }
 
-  async onSystemSelected(event: Event) {
+  async onSystemSelected(event: MatSelectChange) {
     const systemId = this.systemSelect.value;
     this._getStations({ systemId }).subscribe({
       next: (stations) => {
         this.stationSelect.setValue(undefined);
-        this.stations = stations.sort((s1, s2) => s1.name.localeCompare(s2.name));
+        this.stations = stations.sort(byName);
       },
       complete: () => this.stationSelect.enable(),
     });
     this._getStructures({ systemId }).subscribe({
       next: (structures) => {
         this.structureSelect.setValue(undefined);
-        this.structures = structures.sort((s1, s2) => s1.name.localeCompare(s2.name));
+        this.structures = structures.sort(byName);
       },
       complete: () => this.structureSelect.enable(),
     });
   }
 
-  onStationSelected(event: Event) {
+  onStationSelected(event: MatSelectChange) {
     this.structureSelect.setValue(undefined);
   }
 
-  onStructureSelected(event: Event) {
+  onStructureSelected(event: MatSelectChange) {
     this.stationSelect.setValue(undefined);
   }
 
   useCurrentLocation() {
     return this._getCharacters().subscribe((characters) => {
-      const character = characters[0];
+      const location = characters[0]?.location;
+      if (!location) {
+        console.error('Unable to determine the location of the character.');
+        return;
+      }
 
       // Set the region and system
-      this.regionSelect.setValue(character.location.regionId);
-      this._getSystems(character.location.regionId).subscribe({
+      this.regionSelect.setValue(location.regionId);
+      this._getSystems(location.regionId).subscribe({
         next: (systems) => {
-          this.systems = systems.sort((s1, s2) => s1.name.localeCompare(s2.name));
-          this.systemSelect.setValue(character.location.systemId);
+          this.systems = systems.sort(byName);
+          this.systemSelect.setValue(location.systemId);
           this.systemSelect.enable();
         }
       });
 
       // Set the station or structure
-      if (character.location.station_id) {
+      const stationId = location.station_id;
+      if (stationId) {
         this.structureSelect.setValue(undefined);
-        this._getStation(character.location.station_id).subscribe({
+        this._getStation(stationId).subscribe({
           next: (station) => {
             this.stations = [station];
-            this.stationSelect.setValue(character.location.station_id)
+            this.stationSelect.setValue(stationId);
             this.stationSelect.enable();
           }
         });
       }
-      if (character.location.structure_id) {
+      const structureId = location.structure_id;
+      if (structureId) {
         this.stationSelect.setValue(undefined);
-        this.authenticatorService.withIskprinterReauth((accessToken) => {
-          return this.iskprinterApiService.getStructure(accessToken, character.location.structure_id);
-        }).subscribe((structure) => {
+        this._getStructure(structureId).subscribe((structure) => {
           this.structures = [structure];
-          this.structureSelect.setValue(character.location.structure_id);
+          this.structureSelect.setValue(structureId);
           this.structureSelect.enable();
         });
       }

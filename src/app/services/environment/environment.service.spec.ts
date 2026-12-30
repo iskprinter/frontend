@@ -1,8 +1,10 @@
-import { DOCUMENT } from '@angular/common';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { EnvironmentService } from './environment.service';
+import { EnvironmentService } from 'src/app/services/environment/environment.service';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('EnvironmentService', () => {
 
@@ -24,15 +26,17 @@ describe('EnvironmentService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
+    imports: [],
+    providers: [
         EnvironmentService,
         {
-          provide: DOCUMENT,
-          useValue: mockDocument
-        }
-      ]
-    });
+            provide: DOCUMENT,
+            useValue: mockDocument
+        },
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+});
     httpTestingController = TestBed.inject(HttpTestingController);
     mockEnvironment.BACKEND_URL = defaultMockBackendUrl;
     mockEnvironment.FRONTEND_URL = defaultMockFrontendUrl;

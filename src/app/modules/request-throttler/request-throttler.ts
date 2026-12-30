@@ -44,9 +44,10 @@ export class RequestThrottler implements HttpInterceptor {
     this.requestInformer.isLoading.next(true);
     this.runningRequestLoops += 1;
 
-    while (this.requestQueue.length > 0) {
+    let queuedRequest;
+    while ((queuedRequest = this.requestQueue.shift()) !== undefined) {
 
-      const [observer, observable, subscription] = this.requestQueue.shift();
+      const [observer, observable, subscription] = queuedRequest;
 
       if (subscription.closed) {
         continue;
@@ -54,7 +55,9 @@ export class RequestThrottler implements HttpInterceptor {
 
       try {
         const response = await observable.toPromise();
-        observer.next(response);
+        if (response !== undefined) {
+          observer.next(response);
+        }
       } catch (err) {
         observer.error(err);
       } finally {

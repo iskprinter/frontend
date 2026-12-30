@@ -9,7 +9,7 @@ import { Region } from 'src/app/entities/Region';
 import { Station } from 'src/app/entities/Station';
 import { Structure } from 'src/app/entities/Structure';
 import { System } from 'src/app/entities/System';
-import { EnvironmentService } from '../environment/environment.service';
+import { EnvironmentService } from 'src/app/services/environment/environment.service';
 import { Order } from 'src/app/entities/Order';
 import { Trade } from 'src/app/entities/Trade';
 
@@ -267,7 +267,7 @@ export class IskprinterApiService {
       return this.environmentService.getVariable('BACKEND_URL').subscribe({
         error: (err) => subscriber.error(err),
         next: (backendUrl) => {
-          return this.http.get<{ systems: System[] }>(`${backendUrl}/v0/systems`, { params: { 'region-id': regionId } })
+          return this.http.get<{ systems: System[] }>(`${backendUrl}/v0/systems`, { params: regionId === undefined ? {} : { 'region-id': regionId } })
             .subscribe({
               complete: () => subscriber.complete(),
               error: (err) => subscriber.error(err),

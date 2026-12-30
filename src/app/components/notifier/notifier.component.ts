@@ -1,10 +1,11 @@
-import { Component, ErrorHandler, NgZone } from '@angular/core';
+import { Component, ErrorHandler, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'app-notifier',
-  templateUrl: './notifier.component.html',
-  styleUrls: ['./notifier.component.scss']
+    selector: 'app-notifier',
+    templateUrl: './notifier.component.html',
+    styleUrls: ['./notifier.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class NotifierComponent implements ErrorHandler {
   constructor(

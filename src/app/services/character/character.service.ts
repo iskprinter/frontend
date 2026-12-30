@@ -3,7 +3,7 @@ import { Character } from 'src/app/entities/Character';
 import { CharacterLocation } from 'src/app/entities/CharacterLocation';
 import { Order } from 'src/app/entities/Order';
 import { Skill } from 'src/app/entities/Skill';
-import { AuthenticatorService } from '../authenticator/authenticator.service';
+import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 
 @Injectable({ providedIn: 'root' })
 export class CharacterService {

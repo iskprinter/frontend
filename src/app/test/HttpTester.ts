@@ -20,7 +20,7 @@ interface TestHttpRequest<T> extends HttpRequest<T> {
 }
 
 interface HttpTestResult<T> {
-  response: () => Promise<T>;
+  response?: () => Promise<T>;
   requests: TestHttpRequest<any>[];
 }
 

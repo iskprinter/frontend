@@ -8,17 +8,20 @@ export class LocalStorageService implements Storage {
   constructor() { }
 
   [name: string]: any;
-  length: number;
+
+  get length(): number {
+    return this.localStorage.length;
+  }
 
   clear(): void {
     return this.localStorage.clear();
   }
   
-  getItem(key: string): string {
+  getItem(key: string): string | null {
     return this.localStorage.getItem(key);
   }
 
-  key(index: number): string {
+  key(index: number): string | null {
     return this.localStorage.key(index);
   }
 

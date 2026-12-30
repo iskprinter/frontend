@@ -1,20 +1,24 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
-    "outDir": "./out-tsc/spec",
-    "resolveJsonModule": true,
-    "types": [
-      "jasmine",
-      "node"
+    "angularCompilerOptions": {
+        "extendedDiagnostics": {
+            "checks": {
+                "nullishCoalescingNotNullable": "suppress",
+                "optionalChainNotNullable": "suppress"
+            }
+        }
+    },
+    "compilerOptions": {
+        "outDir": "./out-tsc/spec",
+        "resolveJsonModule": true,
+        "rootDir": "./src",
+        "types": [
+            "node",
+            "vitest/globals"
+        ]
+    },
+    "extends": "./tsconfig.json",
+    "include": [
+        "src/**/*.spec.ts",
+        "src/**/*.d.ts"
     ]
-  },
-  "files": [
-    "src/test.ts",
-    "src/polyfills.ts"
-  ],
-  "include": [
-    "src/**/*.spec.ts",
-    "src/**/*.d.ts"
-  ]
 }

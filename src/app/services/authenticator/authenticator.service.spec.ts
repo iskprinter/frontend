@@ -1,15 +1,17 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import type { MockedObject } from "vitest";
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 
-import { AuthenticatorService } from './authenticator.service';
-import { EnvironmentService } from '../environment/environment.service';
-import { LocalStorageService } from '../local-storage/local-storage.service';
+import { APP_CONFIG } from 'src/app/app-config';
+import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
+import { EnvironmentService } from 'src/app/services/environment/environment.service';
+import { LocalStorageService } from 'src/app/services/local-storage/local-storage.service';
 import { HttpTester } from 'src/app/test/HttpTester';
 import { MockLocalStorageService } from 'src/app/test/MockLocalStorageService';
 import { MockEnvironmentService } from 'src/app/test/MockEnvironmentService';
 import { Router } from '@angular/router';
-import { HttpParams } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { NoValidCredentialsError } from 'src/app/errors/NoValidCredentialsError';
 
 describe('AuthenticatorService', () => {
@@ -21,38 +23,43 @@ describe('AuthenticatorService', () => {
 
   let mockLocalStorageService: MockLocalStorageService;
   let mockEnvironmentService: MockEnvironmentService;
-  let spyRouter: jasmine.SpyObj<Router>;
+  let spyRouter: MockedObject<Router>;
 
   let service: AuthenticatorService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        RouterTestingModule
-      ],
-      providers: [
+    providers: [
         {
-          provide: EnvironmentService,
-          useClass: MockEnvironmentService
+            provide: APP_CONFIG,
+            useValue: { esiClientId: 'test-client-id', iskprinterApiBaseUrl: defaultMockBackendUrl }
         },
         {
-          provide: LocalStorageService,
-          useClass: MockLocalStorageService
+            provide: EnvironmentService,
+            useClass: MockEnvironmentService
         },
         {
-          provide: Router,
-          useValue: jasmine.createSpyObj('Router', ['navigate'])
-        }
-      ]
-    });
+            provide: LocalStorageService,
+            useClass: MockLocalStorageService
+        },
+        {
+            provide: Router,
+          useValue: {
+            navigate: vi.fn().mockName("Router.navigate")
+          }
+        },
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+        provideRouter([]),
+    ]
+});
     mockEnvironmentService = TestBed.inject(EnvironmentService) as any as MockEnvironmentService;
     mockEnvironmentService.setVariable('BACKEND_URL', defaultMockBackendUrl);
     mockEnvironmentService.setVariable('FRONTEND_URL', defaultMockFrontendUrl);
     httpTestingController = TestBed.inject(HttpTestingController);
     httpTester = new HttpTester(httpTestingController);
     mockLocalStorageService = TestBed.inject(LocalStorageService) as any as MockLocalStorageService;
-    spyRouter = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    spyRouter = TestBed.inject(Router) as MockedObject<Router>;
     service = TestBed.inject(AuthenticatorService);
 
   });
@@ -70,7 +77,7 @@ describe('AuthenticatorService', () => {
 
     it('should throw an error if there is no access token', () => {
       expect(() => service.getAccessToken())
-        .toThrowError(NoValidCredentialsError);
+        .toThrow(NoValidCredentialsError);
     });
 
     it('should properly assess that the user is logged in', () => {
@@ -84,21 +91,6 @@ describe('AuthenticatorService', () => {
       const loginState = service.isLoggedIn();
       expect(loginState).toBe(false);
     });
-
-    // it('should log out properly', () => {
-
-    //   // Arrange
-    //   mockLocalStorageService.setItem('accessToken', 'some-token');
-
-    //   // Act
-    //   service.logOut();
-
-    //   // Assert
-    //   const token = mockLocalStorageService.getItem('accessToken');
-    //   expect(token).toBe(undefined);
-    //   expect(spyRouter.navigate).toHaveBeenCalledWith(['/login']);
-
-    // });
 
   });
 

@@ -1,22 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Character } from 'src/app/entities/Character';
 import { CharacterLocation } from 'src/app/entities/CharacterLocation'
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 import { IskprinterApiService } from 'src/app/services/iskprinter-api/iskprinter-api.service';
+import { MatCard, MatCardHeader, MatCardTitleGroup, MatCardLgImage, MatCardTitle, MatCardSubtitle } from '@angular/material/card';
 
 @Component({
-  selector: 'app-profile',
-  templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.scss']
+    selector: 'app-profile',
+    templateUrl: './profile.component.html',
+    styleUrls: ['./profile.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [MatCard, MatCardHeader, MatCardTitleGroup, MatCardLgImage, MatCardTitle, MatCardSubtitle]
 })
 export class ProfileComponent implements OnInit {
 
-  characterId: number;
-  characterName: string;
-  characterPortraitUrl: string;
-  characterLocation: CharacterLocation;
-  characterWalletBalance: number;
+  characterId?: number;
+  characterName?: string;
+  characterPortraitUrl?: string;
+  characterLocation?: CharacterLocation;
+  characterWalletBalance?: number;
 
   constructor(
     public authenticatorService: AuthenticatorService,
@@ -28,7 +31,7 @@ export class ProfileComponent implements OnInit {
     this.characterId = character.characterId;
     this.characterName = character.characterName;
 
-    this.iskprinterApiService.getCharacterPortrait(this.characterId).subscribe({
+    this.iskprinterApiService.getCharacterPortrait(character.characterId).subscribe({
       next: ({portraitUrl}) => this.characterPortraitUrl = portraitUrl
     });
 

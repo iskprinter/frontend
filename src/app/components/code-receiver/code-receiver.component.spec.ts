@@ -1,10 +1,10 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 
-import { CodeReceiverComponent } from './code-receiver.component';
+import { CodeReceiverComponent } from 'src/app/components/code-receiver/code-receiver.component';
 import { Router, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
 
@@ -28,26 +28,26 @@ describe('CodeReceiverComponent', () => {
     navigate: () => Promise.resolve(true)
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [CodeReceiverComponent],
-      imports: [
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+    imports: [
         MatCardModule,
         MatProgressSpinnerModule,
-      ],
-      providers: [
+        CodeReceiverComponent,
+    ],
+    providers: [
         {
-          provide: AuthenticatorService,
-          useValue: authenticatorServiceStub
+            provide: AuthenticatorService,
+            useValue: authenticatorServiceStub
         },
         {
-          provide: Router,
-          useValue: routerStub
+            provide: Router,
+            useValue: routerStub
         }
-      ]
-    })
+    ]
+})
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CodeReceiverComponent);

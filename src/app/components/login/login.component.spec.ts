@@ -1,5 +1,5 @@
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayoutModule } from '@angular/cdk/layout';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,9 +8,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 
+import { APP_CONFIG } from 'src/app/app-config';
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 
-import { LoginComponent } from './login.component';
+import { LoginComponent } from 'src/app/components/login/login.component';
 import { EnvironmentService } from 'src/app/services/environment/environment.service';
 import { Observable } from 'rxjs';
 
@@ -25,10 +26,9 @@ describe('LoginComponent', () => {
     getVariable: (varName) => new Observable((subscriber) => subscriber.next('variable')),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [LoginComponent],
-      imports: [
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+    imports: [
         BrowserAnimationsModule,
         LayoutModule,
         MatButtonModule,
@@ -37,13 +37,15 @@ describe('LoginComponent', () => {
         MatIconModule,
         MatMenuModule,
         MatSnackBarModule,
-      ],
-      providers: [
+        LoginComponent,
+    ],
+    providers: [
+        { provide: APP_CONFIG, useValue: { esiClientId: 'test-client-id', iskprinterApiBaseUrl: 'http://test-api-url' } },
         { provide: AuthenticatorService, useValue: authenticatorServiceStub },
         { provide: EnvironmentService, useValue: environmentServiceStub }
-      ]
-    }).compileComponents();
-  }));
+    ]
+}).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LoginComponent);
