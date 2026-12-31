@@ -16,11 +16,13 @@ import {
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { NotifierComponent } from 'src/app/components/notifier/notifier.component';
+import {
+  APP_CONFIG,
+  loadRuntimeConfig,
+} from 'src/app/app-config';
+import { NotifierComponent } from './components/notifier/notifier.component';
 import { RequestThrottlerModule } from 'src/app/modules/request-throttler/request-throttler.module';
 import { routes } from 'src/app/app.routes';
-
-// import { APP_CONFIG, loadRuntimeConfig } from '.src/app/app-config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -40,9 +42,9 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection(),
     provideRouter(routes),
     importProvidersFrom(RequestThrottlerModule),
-    // {
-    //   provide: APP_CONFIG,
-    //   useFactory: loadRuntimeConfig,
-    // },
+    {
+      provide: APP_CONFIG,
+      useFactory: loadRuntimeConfig,
+    },
   ],
 };

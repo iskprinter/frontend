@@ -1,15 +1,26 @@
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+} from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import {
+  inject,
+  Injectable,
+} from '@angular/core';
 import { Buffer } from 'buffer/';
-import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { Observable } from 'rxjs';
 
+import { APP_CONFIG } from 'src/app/app-config';
 import { EnvironmentService } from 'src/app/services/environment/environment.service';
 import { LocalStorageService } from 'src/app/services/local-storage/local-storage.service';
 import { NoValidCredentialsError } from 'src/app/errors/NoValidCredentialsError';
-import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
-export class AuthenticatorService  {
+export class AuthenticatorService {
+
+  private readonly config = inject(APP_CONFIG);
+
   constructor(
     private http: HttpClient,
     private router: Router,
@@ -19,30 +30,23 @@ export class AuthenticatorService  {
 
   _refreshAccessToken(priorRefreshToken: string): Observable<string> {
     return new Observable((subscriber) => {
-
-      this.environment.getVariable('BACKEND_URL').subscribe({
-        error: (err) => subscriber.error(err),
-        next: (BACKEND_URL) => {
-
-          const body = {
-            proofType: 'refreshToken',
-            proof: priorRefreshToken
-          };
-          this.http.post<{ accessToken: string, refreshToken: string }>(`${BACKEND_URL}/v0/tokens`, body).subscribe({
-            next: ({ accessToken, refreshToken }) => {
-              this._setAccessToken(accessToken);
-              this._setRefreshToken(refreshToken);
-              subscriber.next(accessToken);
-            },
-            error: (err) => {
-              if ([401, 403].includes(err.status)) {
-                this.logOut();
-                subscriber.error(new NoValidCredentialsError())
-              }
-              subscriber.error(err)
-            }
-          });
+      const body = {
+        proofType: 'refreshToken',
+        proof: priorRefreshToken
+      };
+      this.http.post<{ accessToken: string, refreshToken: string }>(`${this.config.iskprinterApiBaseUrl}/v0/tokens`, body).subscribe({
+        next: ({ accessToken, refreshToken }) => {
+          this._setAccessToken(accessToken);
+          this._setRefreshToken(refreshToken);
+          subscriber.next(accessToken);
         },
+        error: (err) => {
+          if ([401, 403].includes(err.status)) {
+            this.logOut();
+            subscriber.error(new NoValidCredentialsError())
+          }
+          subscriber.error(err)
+        }
       });
     });
   }
@@ -51,7 +55,6 @@ export class AuthenticatorService  {
     const responseType = 'code';
     const scopes = [
       'esi-assets.read_assets.v1',
-      'esi-characterstats.read.v1',
       'esi-clones.read_clones.v1',
       'esi-location.read_location.v1',
       'esi-markets.read_character_orders.v1',
@@ -112,19 +115,15 @@ export class AuthenticatorService  {
   }
 
   logOut() {
-    this.environment.getVariable('BACKEND_URL').subscribe({
-      next: (backendUrl) => {
-        const accessToken = this.getAccessToken();
-        this.http.delete(`${backendUrl}/v0/tokens`, {
-          headers: { authorization: `Bearer ${accessToken}` }
-        }).subscribe({
-          next: () => {
-            this.localStorage.removeItem('accessToken');
-            this.localStorage.removeItem('refreshToken');
-            this.router.navigate(['/login']);
-          }
-        });
-      },
+    const accessToken = this.getAccessToken();
+    this.http.delete(`${this.config.iskprinterApiBaseUrl}/v0/tokens`, {
+      headers: { authorization: `Bearer ${accessToken}` }
+    }).subscribe({
+      next: () => {
+        this.localStorage.removeItem('accessToken');
+        this.localStorage.removeItem('refreshToken');
+        this.router.navigate(['/login']);
+      }
     });
   }
 
@@ -141,23 +140,18 @@ export class AuthenticatorService  {
 
   getTokensFromAuthorizationCode(authorizationCode: string): Observable<string> {
     return new Observable((subscriber) => {
-      this.environment.getVariable('BACKEND_URL').subscribe({
+      const body = {
+        proofType: 'authorizationCode',
+        proof: authorizationCode
+      };
+      this.http.post<{ accessToken: string, refreshToken: string }>(`${this.config.iskprinterApiBaseUrl}/v0/tokens`, body).subscribe({
         error: (err) => subscriber.error(err),
-        next: (backendUrl) => {
-          const body = {
-            proofType: 'authorizationCode',
-            proof: authorizationCode
-          };
-          this.http.post<{ accessToken: string, refreshToken: string }>(`${backendUrl}/v0/tokens`, body).subscribe({
-            error: (err) => subscriber.error(err),
-            next: ({ accessToken, refreshToken }) => {
-              this._setAccessToken(accessToken);
-              this._setRefreshToken(refreshToken);
-              subscriber.next(accessToken);
-            }
-          });
+        next: ({ accessToken, refreshToken }) => {
+          this._setAccessToken(accessToken);
+          this._setRefreshToken(refreshToken);
+          subscriber.next(accessToken);
         }
-      })
+      });
     });
   }
 
