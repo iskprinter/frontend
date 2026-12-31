@@ -1,8 +1,4 @@
-import {
-  ActivatedRouteSnapshot,
-  Router,
-  RouterStateSnapshot,
-} from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import {
   inject,
@@ -12,7 +8,6 @@ import { Buffer } from 'buffer/';
 import { Observable } from 'rxjs';
 
 import { APP_CONFIG } from 'src/app/app-config';
-import { EnvironmentService } from 'src/app/services/environment/environment.service';
 import { LocalStorageService } from 'src/app/services/local-storage/local-storage.service';
 import { NoValidCredentialsError } from 'src/app/errors/NoValidCredentialsError';
 
@@ -20,13 +15,9 @@ import { NoValidCredentialsError } from 'src/app/errors/NoValidCredentialsError'
 export class AuthenticatorService {
 
   private readonly config = inject(APP_CONFIG);
-
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-    private environment: EnvironmentService,
-    private localStorage: LocalStorageService,
-  ) { }
+  private readonly http = inject(HttpClient);
+  private readonly localStorage = inject(LocalStorageService);
+  private readonly router = inject(Router);
 
   _refreshAccessToken(priorRefreshToken: string): Observable<string> {
     return new Observable((subscriber) => {
@@ -100,14 +91,6 @@ export class AuthenticatorService {
 
   _setRefreshToken(refreshToken: string): void {
     this.localStorage.setItem('refreshToken', refreshToken);
-  }
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    if (this.isLoggedIn()) {
-      return true;
-    }
-    this.router.navigate(['/login']);
-    return false;
   }
 
   isLoggedIn(): boolean {

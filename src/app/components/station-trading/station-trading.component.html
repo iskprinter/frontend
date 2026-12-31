@@ -4,7 +4,7 @@
     <div>
       <mat-form-field>
         <mat-label>Region</mat-label>
-        <mat-select [formControl]="regionSelect" (selectionChange)="onRegionSelected($event)">
+        <mat-select [formControl]="regionSelect" (selectionChange)="onRegionSelected()">
           @for (region of regions; track region) {
             <mat-option [value]="region.region_id">
               {{region.name}}
@@ -15,7 +15,7 @@
       <br>
         <mat-form-field>
           <mat-label>System</mat-label>
-          <mat-select [formControl]="systemSelect" (selectionChange)="onSystemSelected($event)">
+          <mat-select [formControl]="systemSelect" (selectionChange)="onSystemSelected()">
             @for (system of systems; track system) {
               <mat-option [value]="system.system_id">
                 {{system.name}}
@@ -26,7 +26,7 @@
         <br>
           <mat-form-field>
             <mat-label>Station</mat-label>
-            <mat-select [formControl]="stationSelect" (selectionChange)="onStationSelected($event)">
+            <mat-select [formControl]="stationSelect" (selectionChange)="onStationSelected()">
               @for (station of stations; track station) {
                 <mat-option [value]="station.station_id">
                   {{station.name}}
@@ -37,7 +37,7 @@
           or
           <mat-form-field>
             <mat-label>Structure</mat-label>
-            <mat-select [formControl]="structureSelect" (selectionChange)="onStructureSelected($event)">
+            <mat-select [formControl]="structureSelect" (selectionChange)="onStructureSelected()">
               @for (structure of structures; track structure) {
                 <mat-option [value]="structure.structure_id">
                   {{structure.name}}

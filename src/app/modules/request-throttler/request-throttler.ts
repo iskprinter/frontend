@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { Observable, Subscriber, Subscription } from 'rxjs';
 import { RequestInformerService } from 'src/app/services/request-informer/request-informer.service';
@@ -16,8 +16,8 @@ export class RequestThrottler implements HttpInterceptor {
 
   private runningRequestLoops = 0;
   private requestQueue: [
-    Subscriber<HttpEvent<any>>,
-    Observable<HttpEvent<any>>,
+    Subscriber<HttpEvent<unknown>>,
+    Observable<HttpEvent<unknown>>,
     Subscription
   ][] = [];
 
@@ -25,8 +25,8 @@ export class RequestThrottler implements HttpInterceptor {
     private requestInformer: RequestInformerService,
   ) { }
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    return new Observable<HttpEvent<any>>((observer) => {
+  intercept<T>(req: HttpRequest<T>, next: HttpHandler): Observable<HttpEvent<T>> {
+    return new Observable<HttpEvent<T>>((observer) => {
 
       const observable = next.handle(req);
       const subscription = new Subscription;

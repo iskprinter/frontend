@@ -1,15 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { MatCard, MatCardTitle, MatCardSubtitle } from '@angular/material/card';
+import { Component } from '@angular/core';
+import {
+  MatCard,
+  MatCardSubtitle,
+  MatCardTitle,
+} from '@angular/material/card';
 
 @Component({
-    selector: 'app-page-not-found',
-    templateUrl: './page-not-found.component.html',
-    styleUrls: ['./page-not-found.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatCard, MatCardTitle, MatCardSubtitle]
+  imports: [
+    MatCard,
+    MatCardTitle,
+    MatCardSubtitle,
+  ],
+  styleUrls: ['./page-not-found.component.scss'],
+  templateUrl: './page-not-found.component.html',
 })
-export class PageNotFoundComponent {
-
-  constructor() { }
-
-}
+export class PageNotFoundComponent { }

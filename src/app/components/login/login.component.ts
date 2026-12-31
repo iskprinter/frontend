@@ -1,39 +1,33 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   inject,
-  Injectable,
   OnInit,
 } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import {
+  MatCard,
+  MatCardContent,
+} from '@angular/material/card';
 
 import { APP_CONFIG } from 'src/app/app-config';
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
-import { RequestInformerService } from 'src/app/services/request-informer/request-informer.service';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatButton } from '@angular/material/button';
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatCard,
     MatCardContent,
     MatButton,
-  ]
+  ],
+  selector: 'app-login',
+  styleUrls: ['./login.component.scss'],
+  templateUrl: './login.component.html',
 })
-@Injectable({ providedIn: "root" })
 export class LoginComponent implements OnInit {
 
-  private readonly config = inject(APP_CONFIG);
+  loginButtonDisabled = false;
   loginUrl?: string;
-  loginButtonDisabled: boolean = false;
-
-  constructor(
-    public authenticatorService: AuthenticatorService,
-    public requestInformer: RequestInformerService,
-  ) { }
+  private readonly authenticatorService = inject(AuthenticatorService);
+  private readonly config = inject(APP_CONFIG);
 
   ngOnInit(): void {
     this.loginButtonDisabled = true;

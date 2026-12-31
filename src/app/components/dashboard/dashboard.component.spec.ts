@@ -1,27 +1,30 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  Component,
+  Input,
+} from '@angular/core';
+import {
+  ComponentFixture,
+  TestBed,
+} from '@angular/core/testing';
 import { MatCardModule } from '@angular/material/card';
-import { Character } from 'src/app/entities/Character';
 
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
-
+import { Character } from 'src/app/entities/character';
 import { DashboardComponent } from 'src/app/components/dashboard/dashboard.component';
 
 @Component({
-    selector: 'app-station-trading',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatCardModule]
+  imports: [MatCardModule],
+  selector: 'app-station-trading',
+  template: '',
 })
 class MockStationTradingComponent {
   @Input() character?: Character;
 }
 
 @Component({
-    selector: 'app-profile',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatCardModule]
+  imports: [MatCardModule],
+  selector: 'app-profile',
+  template: '',
 })
 class MockProfileComponent { }
 
@@ -30,20 +33,20 @@ describe('DashboardComponent', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
 
-  let authenticatorServiceStub: Partial<AuthenticatorService> = {
+  const authenticatorServiceStub: Partial<AuthenticatorService> = {
     isLoggedIn: () => true,
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [
-        MatCardModule,
+      imports: [
         DashboardComponent,
+        MatCardModule,
+        MockProfileComponent,
         MockStationTradingComponent,
-        MockProfileComponent
-    ],
-    providers: [{ provide: AuthenticatorService, useValue: authenticatorServiceStub }]
-})
+      ],
+      providers: [{ provide: AuthenticatorService, useValue: authenticatorServiceStub }]
+    })
       .compileComponents();
   });
 

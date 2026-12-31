@@ -5,9 +5,7 @@ export class LocalStorageService implements Storage {
 
   private localStorage: Storage = window.localStorage;
 
-  constructor() { }
-
-  [name: string]: any;
+  [name: string]: unknown;
 
   get length(): number {
     return this.localStorage.length;

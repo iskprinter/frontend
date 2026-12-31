@@ -17,7 +17,7 @@ describe('NavComponent', () => {
   let component: NavComponent;
   let fixture: ComponentFixture<NavComponent>;
 
-  let authenticatorServiceStub: Partial<AuthenticatorService> = {
+  const authenticatorServiceStub: Partial<AuthenticatorService> = {
     isLoggedIn: () => true,
   };
 

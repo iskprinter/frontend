@@ -1,39 +1,88 @@
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import {
+  Component,
+  inject,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { MatOption } from '@angular/material/autocomplete';
+import { MatButton } from '@angular/material/button';
+import {
+  MatCard,
+  MatCardContent,
+} from '@angular/material/card';
+import {
+  MatFormField,
+  MatLabel,
+} from '@angular/material/form-field';
 import { MatPaginator } from '@angular/material/paginator';
-import { MatSelectChange, MatSelect } from '@angular/material/select';
-import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatSelect } from '@angular/material/select';
+import {
+  MatTableDataSource,
+  MatTable,
+  MatColumnDef,
+  MatHeaderCellDef,
+  MatHeaderCell,
+  MatCellDef,
+  MatCell,
+  MatHeaderRowDef,
+  MatHeaderRow,
+  MatRowDef,
+  MatRow,
+} from '@angular/material/table';
+import { Observable } from 'rxjs';
 
-import { RecommendedTrade } from 'src/app/entities/RecommendedTrade';
-
+import { RecommendedTrade } from 'src/app/entities/recommended-trade';
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 import { IskprinterApiService } from 'src/app/services/iskprinter-api/iskprinter-api.service';
 import { RequestInformerService } from 'src/app/services/request-informer/request-informer.service';
 import { LocalStorageService } from 'src/app/services/local-storage/local-storage.service';
-import { Region } from 'src/app/entities/Region';
-import { System } from 'src/app/entities/System';
-import { Station } from 'src/app/entities/Station';
-import { Structure } from 'src/app/entities/Structure';
-import { Observable } from 'rxjs';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Trade } from 'src/app/entities/Trade';
-import { Character } from 'src/app/entities/Character';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatOption } from '@angular/material/autocomplete';
-import { MatButton } from '@angular/material/button';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { AsyncPipe } from '@angular/common';
+import { Region } from 'src/app/entities/region';
+import { System } from 'src/app/entities/system';
+import { Station } from 'src/app/entities/station';
+import { Structure } from 'src/app/entities/structure';
+import { Trade } from 'src/app/entities/trade';
+import { Character } from 'src/app/entities/character';
 
 function byName(a: { name?: string }, b: { name?: string }): number {
   return (a.name ?? '').localeCompare(b.name ?? '');
 }
 
 @Component({
-    selector: 'app-station-trading',
-    templateUrl: './station-trading.component.html',
-    styleUrls: ['./station-trading.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatButton, MatProgressSpinner, MatCard, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, AsyncPipe]
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatButton,
+    MatProgressSpinner,
+    MatCard,
+    MatCardContent,
+    MatTable,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatCellDef,
+    MatCell,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow,
+    MatPaginator,
+    AsyncPipe,
+  ],
+  selector: 'app-station-trading',
+  styleUrls: ['./station-trading.component.scss'],
+  templateUrl: './station-trading.component.html',
 })
 export class StationTradingComponent implements OnInit {
 
@@ -79,12 +128,10 @@ export class StationTradingComponent implements OnInit {
     'profit',
   ];
 
-  constructor(
-    public authenticatorService: AuthenticatorService,
-    public iskprinterApiService: IskprinterApiService,
-    public requestInformer: RequestInformerService,
-    public localStorage: LocalStorageService,
-  ) { }
+  private readonly authenticatorService = inject(AuthenticatorService);
+  private readonly iskprinterApiService = inject(IskprinterApiService);
+  private readonly requestInformer = inject(RequestInformerService);
+  private readonly localStorage = inject(LocalStorageService);
 
   ngOnInit() {
     this._getRegions().subscribe({
@@ -112,7 +159,7 @@ export class StationTradingComponent implements OnInit {
     });
   }
 
-  onRegionSelected(event: MatSelectChange) {
+  onRegionSelected() {
     const regionId = this.regionSelect.value;
     if (regionId === undefined) {
       return;
@@ -129,7 +176,7 @@ export class StationTradingComponent implements OnInit {
     });
   }
 
-  async onSystemSelected(event: MatSelectChange) {
+  async onSystemSelected() {
     const systemId = this.systemSelect.value;
     this._getStations({ systemId }).subscribe({
       next: (stations) => {
@@ -147,11 +194,11 @@ export class StationTradingComponent implements OnInit {
     });
   }
 
-  onStationSelected(event: MatSelectChange) {
+  onStationSelected() {
     this.structureSelect.setValue(undefined);
   }
 
-  onStructureSelected(event: MatSelectChange) {
+  onStructureSelected() {
     this.stationSelect.setValue(undefined);
   }
 
@@ -206,6 +253,7 @@ export class StationTradingComponent implements OnInit {
     this.disableRecommendTradeButton = true;
     this._createRecommendedTrade({ stationId, structureId }).subscribe({
       error: (err) => {
+        console.error(err);
         this.disableRecommendTradeButton = false;
       },
       next: (recommendedTrade) => {
@@ -251,19 +299,6 @@ export class StationTradingComponent implements OnInit {
       }
     });
   }
-
-  // Get past trades
-  // const characterId = this.authenticatorService.getCharacterFromToken().characterId;
-  // this.authenticatorService.withIskprinterReauth((accessToken) => {
-  //   return this.iskprinterApiService.getCharacterTrades(accessToken, characterId);
-  // }).subscribe({
-  //   next: (trades) => this.trades = new MatTableDataSource(trades.sort((t1, t2) => {
-  //     const t1Profit = (t1.sellVolume * t1.averageSellPrice - t1.buyVolume * t1.averageBuyPrice);
-  //     const t2Profit = (t2.sellVolume * t2.averageSellPrice - t2.buyVolume * t2.averageBuyPrice);
-  //     return t2Profit - t1Profit;
-  //   }))
-  // });
-  // }
 
   _createRecommendedTrade({ stationId, structureId }: { stationId?: number, structureId?: number }): Observable<RecommendedTrade> {
     return this.authenticatorService.withIskprinterReauth((accessToken) => {

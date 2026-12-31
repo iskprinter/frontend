@@ -2,9 +2,9 @@ import { Injectable } from "@angular/core";
 
 @Injectable({ providedIn: 'root' })
 export class MockLocalStorageService {
-  public storage: { [key: string]: any } = {};
+  public storage: Record<string, unknown> = {};
   clear(): void { this.storage = {}; }
-  getItem(key: string): any { return this.storage[key]; }
+  getItem<T>(key: string): T { return this.storage[key] as T; }
   removeItem(key: string): void { delete this.storage[key]; }
-  setItem(key: string, value: any): void { this.storage[key] = value; }
+  setItem<T>(key: string, value: T): void { this.storage[key] = value; }
 };

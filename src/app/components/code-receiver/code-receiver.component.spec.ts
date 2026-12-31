@@ -12,13 +12,13 @@ describe('CodeReceiverComponent', () => {
   let component: CodeReceiverComponent;
   let fixture: ComponentFixture<CodeReceiverComponent>;
 
-  let authenticatorServiceStub: Partial<AuthenticatorService> = {
+  const authenticatorServiceStub: Partial<AuthenticatorService> = {
+    getTokensFromAuthorizationCode: () => new Observable((subscriber) => subscriber.next('some-access-token')),
     isLoggedIn: () => true,
-    getTokensFromAuthorizationCode: (authorizationCode: string) => new Observable((subscriber) => subscriber.next('some-access-token'))
   };
 
-  let routerStub: Partial<Router> = {
-    parseUrl: (_: string) => {
+  const routerStub: Partial<Router> = {
+    parseUrl: () => {
       const urlTree = new UrlTree();
       urlTree.queryParams = {
         code: 'some-code'

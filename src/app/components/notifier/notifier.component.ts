@@ -1,21 +1,23 @@
-import { Component, ErrorHandler, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ErrorHandler,
+  inject,
+  NgZone,
+} from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-    selector: 'app-notifier',
-    templateUrl: './notifier.component.html',
-    styleUrls: ['./notifier.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager
+  selector: 'app-notifier',
+  styleUrls: ['./notifier.component.scss'],
+  templateUrl: './notifier.component.html',
 })
 export class NotifierComponent implements ErrorHandler {
-  constructor(
-    private ngZone: NgZone,
-    private _snackBar: MatSnackBar
-  ) { }
+  private readonly ngZone = inject(NgZone);
+  private readonly _snackBar = inject(MatSnackBar);
 
-  handleError(error: any): void {
+  handleError(error: { message: string }): void {
     try {
-      const errorMessages: string = error.message.match(/(Error: .*)\n/);
+      const errorMessages = error.message.match(/(Error: .*)\n/);
       if (errorMessages && errorMessages.length > 0) {
         this.openSnackBar(errorMessages[1].replace(/\n/, ' '))
       } else {

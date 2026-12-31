@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayoutModule } from '@angular/cdk/layout';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -12,24 +11,18 @@ import { APP_CONFIG } from 'src/app/app-config';
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 
 import { LoginComponent } from 'src/app/components/login/login.component';
-import { EnvironmentService } from 'src/app/services/environment/environment.service';
-import { Observable } from 'rxjs';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
 
-  let authenticatorServiceStub: Partial<AuthenticatorService> = {
+  const authenticatorServiceStub: Partial<AuthenticatorService> = {
     getLoginUrl: () => 'loginUrl',
-  };
-  let environmentServiceStub: Partial<EnvironmentService> = {
-    getVariable: (varName) => new Observable((subscriber) => subscriber.next('variable')),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [
-        BrowserAnimationsModule,
+      imports: [
         LayoutModule,
         MatButtonModule,
         MatCardModule,
@@ -38,13 +31,12 @@ describe('LoginComponent', () => {
         MatMenuModule,
         MatSnackBarModule,
         LoginComponent,
-    ],
-    providers: [
+      ],
+      providers: [
         { provide: APP_CONFIG, useValue: { esiClientId: 'test-client-id', iskprinterApiBaseUrl: 'http://test-api-url' } },
         { provide: AuthenticatorService, useValue: authenticatorServiceStub },
-        { provide: EnvironmentService, useValue: environmentServiceStub }
-    ]
-}).compileComponents();
+      ]
+    }).compileComponents();
   });
 
   beforeEach(() => {

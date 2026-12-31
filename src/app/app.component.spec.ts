@@ -1,55 +1,47 @@
-import type { MockedObject } from "vitest";
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AppComponent } from 'src/app/app.component';
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 
 @Component({
-    selector: 'app-nav',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-nav',
+  template: '',
 })
 class MockNavComponent { }
 
 @Component({
-    selector: 'app-notifier',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-notifier',
+  template: '',
 })
 class MockNotifierComponent { }
 
 @Component({
-    selector: 'app-sidenav',
-    template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-sidenav',
+  template: '',
 })
 class MockSidenavComponent { }
 
 describe('AppComponent', () => {
 
-  let mockAuthenticatorService: MockedObject<AuthenticatorService>;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [
+      imports: [
         MockNavComponent,
         MockNotifierComponent,
         MockSidenavComponent,
         AppComponent
-    ],
-    providers: [
+      ],
+      providers: [
         {
-            provide: AuthenticatorService,
-            useValue: {
-                eveRequest: vi.fn().mockName("AuthenticatorService.eveRequest")
-            }
+          provide: AuthenticatorService,
+          useValue: {
+            eveRequest: vi.fn().mockName("AuthenticatorService.eveRequest")
+          }
         },
         provideRouter([]),
-    ]
-}).compileComponents();
-
-    mockAuthenticatorService = TestBed.inject(AuthenticatorService) as MockedObject<AuthenticatorService>;
+      ]
+    }).compileComponents();
 
   });
 

@@ -4,7 +4,8 @@
         "analytics": "67f3476f-787d-4d18-9b11-4bc36bb5f1c3",
         "schematicCollections": [
             "@cypress/schematic",
-            "@schematics/angular"
+            "@schematics/angular",
+            "angular-eslint"
         ]
     },
     "newProjectRoot": "projects",

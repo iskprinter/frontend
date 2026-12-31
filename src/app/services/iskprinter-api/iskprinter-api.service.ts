@@ -4,18 +4,17 @@ import {
   Injectable,
 } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Character } from 'src/app/entities/Character';
-import { Constellation } from 'src/app/entities/Constellation';
+import { Character } from 'src/app/entities/character';
+import { Constellation } from 'src/app/entities/constellation';
 
 import { APP_CONFIG } from 'src/app/app-config';
-import { RecommendedTrade } from 'src/app/entities/RecommendedTrade';
-import { Region } from 'src/app/entities/Region';
-import { Station } from 'src/app/entities/Station';
-import { Structure } from 'src/app/entities/Structure';
-import { System } from 'src/app/entities/System';
-import { EnvironmentService } from 'src/app/services/environment/environment.service';
-import { Order } from 'src/app/entities/Order';
-import { Trade } from 'src/app/entities/Trade';
+import { RecommendedTrade } from 'src/app/entities/recommended-trade';
+import { Region } from 'src/app/entities/region';
+import { Station } from 'src/app/entities/station';
+import { Structure } from 'src/app/entities/structure';
+import { System } from 'src/app/entities/system';
+import { Order } from 'src/app/entities/order';
+import { Trade } from 'src/app/entities/trade';
 
 @Injectable({
   providedIn: 'root'
@@ -23,11 +22,7 @@ import { Trade } from 'src/app/entities/Trade';
 export class IskprinterApiService {
 
   private readonly config = inject(APP_CONFIG);
-
-  constructor(
-    private http: HttpClient,
-    private environmentService: EnvironmentService,
-  ) { }
+  private readonly http = inject(HttpClient);
 
   createRecommendedTrade(accessToken: string, { stationId, structureId }: { stationId?: number, structureId?: number }): Observable<RecommendedTrade> {
     return new Observable((subscriber) => {

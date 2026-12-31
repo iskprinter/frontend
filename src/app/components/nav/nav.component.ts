@@ -1,7 +1,7 @@
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import {
+  Component,
+  inject,
+} from '@angular/core';
 import { Title } from '@angular/platform-browser';
 
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
@@ -11,21 +11,23 @@ import { MatBadge } from '@angular/material/badge';
 import { MatButton } from '@angular/material/button';
 
 @Component({
-    selector: 'app-nav',
-    templateUrl: './nav.component.html',
-    styleUrls: ['./nav.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatToolbar, RouterLink, MatBadge, MatButton]
+    imports: [
+    MatToolbar,
+    RouterLink,
+    MatBadge,
+    MatButton,
+  ],
+  selector: 'app-nav',
+  styleUrls: ['./nav.component.scss'],
+  templateUrl: './nav.component.html',
 })
 export class NavComponent {
 
-  title: string;
+  protected title: string;
+  private readonly authenticatorService = inject(AuthenticatorService);
+  private readonly titleService = inject(Title);
 
-  constructor(
-    public authenticatorService: AuthenticatorService, 
-    private breakpointObserver: BreakpointObserver,
-    private titleService: Title
-  ) {
+  constructor() {
     this.title = this.titleService.getTitle();
   }
 
