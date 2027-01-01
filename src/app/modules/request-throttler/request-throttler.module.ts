@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
-import { RequestThrottler } from './request-throttler';
+import { RequestThrottler } from 'src/app/modules/request-throttler/request-throttler';
 
 @NgModule({
   providers: [

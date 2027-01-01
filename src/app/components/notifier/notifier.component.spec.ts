@@ -6,7 +6,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
-import { NotifierComponent } from './notifier.component';
+import { NotifierComponent } from 'src/app/components/notifier/notifier.component';
 
 describe('NotifierComponent', () => {
   let component: NotifierComponent;
@@ -14,16 +14,16 @@ describe('NotifierComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [NotifierComponent],
-      imports: [
+    imports: [
         BrowserAnimationsModule,
         MatFormFieldModule,
         MatInputModule,
         MatOptionModule,
         MatSelectModule,
         MatSnackBarModule,
-      ],
-    })
+        NotifierComponent,
+    ],
+})
       .compileComponents();
 
     fixture = TestBed.createComponent(NotifierComponent);

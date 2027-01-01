@@ -1,34 +1,39 @@
-import { Component, OnInit } from '@angular/core';
-import { SimpleSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
-import { Observable } from 'rxjs';
+import {
+  Component,
+  inject,
+  OnInit,
+} from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import {
+  MatCard,
+  MatCardContent,
+} from '@angular/material/card';
 
+import { APP_CONFIG } from 'src/app/app-config';
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
-import { EnvironmentService } from 'src/app/services/environment/environment.service';
-import { RequestInformerService } from 'src/app/services/request-informer/request-informer.service';
 
 @Component({
+  imports: [
+    MatCard,
+    MatCardContent,
+    MatButton,
+  ],
   selector: 'app-login',
+  styleUrls: ['./login.component.scss'],
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
 
-  loginUrl: string;
-  loginButtonDisabled: boolean = false;
-
-  constructor(
-    public authenticatorService: AuthenticatorService,
-    public requestInformer: RequestInformerService,
-    public environmentService: EnvironmentService
-  ) { }
+  loginButtonDisabled = false;
+  loginUrl?: string;
+  private readonly authenticatorService = inject(AuthenticatorService);
+  private readonly config = inject(APP_CONFIG);
 
   ngOnInit(): void {
     this.loginButtonDisabled = true;
-    this.environmentService.getVariable('CLIENT_ID').subscribe((clientId) => {
-      const loginUrl = this.authenticatorService.getLoginUrl(clientId);
-      this.loginUrl = loginUrl;
-      this.loginButtonDisabled = false;
-    });
+    const loginUrl = this.authenticatorService.getLoginUrl(this.config.esiClientId);
+    this.loginUrl = loginUrl;
+    this.loginButtonDisabled = false;
   }
 
 }

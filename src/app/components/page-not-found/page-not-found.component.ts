@@ -1,12 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import {
+  MatCard,
+  MatCardSubtitle,
+  MatCardTitle,
+} from '@angular/material/card';
 
 @Component({
-  selector: 'app-page-not-found',
+  imports: [
+    MatCard,
+    MatCardTitle,
+    MatCardSubtitle,
+  ],
+  styleUrls: ['./page-not-found.component.scss'],
   templateUrl: './page-not-found.component.html',
-  styleUrls: ['./page-not-found.component.scss']
 })
-export class PageNotFoundComponent {
-
-  constructor() { }
-
-}
+export class PageNotFoundComponent { }

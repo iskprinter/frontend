@@ -1,23 +1,30 @@
-import { Component, Input } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import {
+  Component,
+  Input,
+} from '@angular/core';
+import {
+  ComponentFixture,
+  TestBed,
+} from '@angular/core/testing';
 import { MatCardModule } from '@angular/material/card';
-import { Character } from 'src/app/entities/Character';
 
 import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
-
-import { DashboardComponent } from './dashboard.component';
+import { Character } from 'src/app/entities/character';
+import { DashboardComponent } from 'src/app/components/dashboard/dashboard.component';
 
 @Component({
+  imports: [MatCardModule],
   selector: 'app-station-trading',
-  template: ''
+  template: '',
 })
 class MockStationTradingComponent {
-  @Input() character: Character;
+  @Input() character?: Character;
 }
 
 @Component({
+  imports: [MatCardModule],
   selector: 'app-profile',
-  template: ''
+  template: '',
 })
 class MockProfileComponent { }
 
@@ -26,24 +33,22 @@ describe('DashboardComponent', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
 
-  let authenticatorServiceStub: Partial<AuthenticatorService> = {
+  const authenticatorServiceStub: Partial<AuthenticatorService> = {
     isLoggedIn: () => true,
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ 
-        DashboardComponent,
-        MockStationTradingComponent,
-        MockProfileComponent
-      ],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
-        MatCardModule
+        DashboardComponent,
+        MatCardModule,
+        MockProfileComponent,
+        MockStationTradingComponent,
       ],
-      providers: [ { provide: AuthenticatorService, useValue: authenticatorServiceStub } ]
+      providers: [{ provide: AuthenticatorService, useValue: authenticatorServiceStub }]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DashboardComponent);

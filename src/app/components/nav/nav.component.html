@@ -5,8 +5,10 @@
     </div>
   </a>
   <span style="flex: 1 1 auto;"></span>
-  <button *ngIf="isLoggedIn()" mat-raised-button (click)="logOut()">
-    Log Out
-  </button>
+  @if (isLoggedIn()) {
+    <button mat-raised-button (click)="logOut()">
+      Log Out
+    </button>
+  }
 </mat-toolbar>
 <ng-content></ng-content>

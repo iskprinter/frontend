@@ -1,13 +1,15 @@
 import { HttpRequest } from '@angular/common/http';
-import { HttpTestingController } from '@angular/common/http/testing';
-import { TestRequest } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+} from '@angular/common/http/testing';
 
 type RequestFunction<T> = () => Promise<T>;
 
 export interface HttpTestSettings<T> {
   requestFunction: RequestFunction<T>;
   responses: {
-    body: any,
+    body: Parameters<TestRequest['flush']>[0],
     options?: {
       status: number,
       statusText: string
@@ -15,13 +17,9 @@ export interface HttpTestSettings<T> {
   }[];
 }
 
-interface TestHttpRequest<T> extends HttpRequest<T> {
-  url: string;
-}
-
 interface HttpTestResult<T> {
-  response: () => Promise<T>;
-  requests: TestHttpRequest<any>[];
+  response?: () => Promise<T>;
+  requests: HttpRequest<unknown>[];
 }
 
 export class HttpTester {
@@ -34,7 +32,6 @@ export class HttpTester {
 
   async test<T>({ requestFunction, responses }: HttpTestSettings<T>): Promise<HttpTestResult<T>> {
 
-
     // Collect the test results
     const httpTestResults: HttpTestResult<T> = {
       response: undefined,
@@ -46,26 +43,32 @@ export class HttpTester {
     // Start the server listening for requests
     const server = (async () => {
       for (const response of responses) {
+        let testRequest: TestRequest | undefined;
 
-        while ((this.httpTestingController as any).open.length === 0) {
+        while (!testRequest) {
+          let hasMatchedRequest = false;
+          [testRequest] = this.httpTestingController.match(() => {
+            if (hasMatchedRequest) {
+              return false;
+            }
 
-          // If the client has thrown an error, then stop waiting for additional requests to arrive.
-          if (done) { return; }
+            hasMatchedRequest = true;
+            return true;
+          });
 
-          // Otherwise, wait a bit for a new request to arrive.
-          await new Promise((resolve) => setTimeout(resolve, this.requestPollinterval));
+          if (!testRequest) {
+            // If the client has thrown an error, then stop waiting for additional requests to arrive.
+            if (done) { return; }
 
+            // Otherwise, wait a bit for a new request to arrive.
+            await new Promise((resolve) => setTimeout(resolve, this.requestPollinterval));
+
+          }
         }
 
-        const testRequest: TestRequest = (this.httpTestingController as any).open[0];
-        const requestedUrl = testRequest.request.url;
-        const httpTest = this.httpTestingController.expectOne(testRequest.request.urlWithParams);
+        httpTestResults.requests.push(testRequest.request);
 
-        const testHttpRequest: TestHttpRequest<T> = httpTest.request;
-        testHttpRequest.url = requestedUrl;
-        httpTestResults.requests.push(testHttpRequest);
-
-        httpTest.flush(response.body, response.options);
+        testRequest.flush(response.body, response.options);
 
       }
     })();

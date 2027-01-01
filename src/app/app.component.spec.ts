@@ -1,53 +1,49 @@
 import { Component } from '@angular/core';
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { AppComponent } from './app.component';
-import { AuthenticatorService } from './services/authenticator/authenticator.service';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { AppComponent } from 'src/app/app.component';
+import { AuthenticatorService } from 'src/app/services/authenticator/authenticator.service';
 
 @Component({
   selector: 'app-nav',
-  template: ''
+  template: '',
 })
 class MockNavComponent { }
 
 @Component({
   selector: 'app-notifier',
-  template: ''
+  template: '',
 })
 class MockNotifierComponent { }
 
 @Component({
   selector: 'app-sidenav',
-  template: ''
+  template: '',
 })
 class MockSidenavComponent { }
 
 describe('AppComponent', () => {
 
-  let mockAuthenticatorService: jasmine.SpyObj<AuthenticatorService>;
-
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule
-      ],
-      declarations: [
-        AppComponent,
         MockNavComponent,
         MockNotifierComponent,
         MockSidenavComponent,
+        AppComponent
       ],
       providers: [
         {
           provide: AuthenticatorService,
-          useValue: jasmine.createSpyObj('AuthenticatorService', ['eveRequest'])
-        }
+          useValue: {
+            eveRequest: vi.fn().mockName("AuthenticatorService.eveRequest")
+          }
+        },
+        provideRouter([]),
       ]
     }).compileComponents();
 
-    mockAuthenticatorService = TestBed.inject(AuthenticatorService) as jasmine.SpyObj<AuthenticatorService>;
-
-  }));
+  });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
